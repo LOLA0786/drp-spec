@@ -1,3 +1,25 @@
+## drp/0.1 — verifier: checkpoints and hybrid post-quantum signatures (2026-12-03)
+
+`tools/verify_records.py` is synced byte-for-byte from the reference
+runtime again (privatevault-agent-dna pins its SHA-256). The previous copy
+had fallen behind; this sync brings:
+
+- **Completeness** (`--checkpoint <file>`, repeatable): the export must
+  extend a signed `pv-checkpoint/1` log checkpoint, so records removed from
+  the end of a chain, whole agents and execution events are detected.
+- **Hybrid post-quantum checkpoint signatures** (`--trusted-pq-key-id`,
+  repeatable; docs/SIGNING.md Rule 6): with a pinned ML-DSA-65 key id the
+  checkpoint must carry an Ed25519+ML-DSA-65 signature and both halves must
+  verify. Checking that half needs the `cryptography` package with ML-DSA;
+  chain checks still run on the standard library alone.
+- Numbers that overflow to infinity (`1e999`) are rejected like the
+  NaN/Infinity literals, and a line that is JSON but not an object fails
+  with a message.
+- The output states whether origin and completeness were verified.
+
+Chain-only mode (no flags) is unchanged for the committed vectors:
+`clean` passes; `tampered_field`, `deleted_record`, `divergent` fail.
+
 ## drp/0.1 — verifier: signed execution events, trusted signatures (2026-10-16)
 
 `tools/verify_records.py` is synced byte-for-byte from the reference

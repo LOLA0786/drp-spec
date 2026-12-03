@@ -62,18 +62,25 @@ report which agents are anchored.
 | Rewrite or delete an execution event and re-hash it | with `--envelopes` + `--trusted-key`: every decision **and execution event** needs a valid envelope from a trusted key |
 | Two readings of one line (duplicate JSON keys) | duplicate keys rejected |
 | Hand over an empty or wrong file | an export with no records fails |
+| Delete the newest records of a chain | with `--checkpoint`: the export must extend a checkpoint held where the operator cannot rewrite it |
+| Rewrite records a checkpoint covers and re-sign everything with a forged Ed25519 key | with `--checkpoint` and `--trusted-pq-key-id`: the checkpoint's ML-DSA-65 half must verify under the pinned key ([SIGNING.md Rule 6](docs/SIGNING.md)); records after the newest checkpoint are still Ed25519 only |
 
 `tools/verify_records.py` imports no producing runtime: chain checks use
-only the Python standard library, and signature checks add PyNaCl. That
-removes trust in the runtime's *code*, not every assumption. What the
-verifier does **not** establish:
+only the Python standard library, and signature checks add PyNaCl.
+Checking the post-quantum half of a hybrid checkpoint signature
+(`--trusted-pq-key-id`, [SIGNING.md Rule 6](docs/SIGNING.md)) adds
+`cryptography` with ML-DSA. That removes trust in the runtime's *code*,
+not every assumption. What the verifier does **not** establish:
 
 - **Who the keys belong to.** A valid signature proves the record was
   attested by the holder of a key you chose to trust. Whether that key
   belongs to the right party is an out-of-band decision.
-- **Completeness at the tail.** Deleting the newest records of a chain
-  (with their envelopes) is not detectable from the file alone; compare
-  against an independently held head, e.g. a signed export manifest.
+- **Completeness at the tail, from the file alone.** Deleting the newest
+  records of a chain (with their envelopes) is not detectable from the
+  export by itself. Pass a checkpoint held where the operator cannot
+  rewrite it with `--checkpoint`: an export that does not extend it fails.
+  The checkpoint format is defined by the reference runtime until this
+  specification describes it.
 - **Legacy exports.** Files produced before execution events were signed
   can be checked with `--allow-unsigned-executions`; in that mode a
   rewritten execution event is detectable only by its hash, not its

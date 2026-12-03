@@ -71,3 +71,43 @@ chain links, coercing canonicalizations) are non-conformant. Existing
 ledgers in such formats should be marked with their legacy version
 identifier and verified by their original tools; new records MUST be
 drp/0.1.
+
+## Rule 6 — Hybrid post-quantum signatures (checkpoints)
+
+A signature MAY be hybrid: Ed25519 and ML-DSA-65 (FIPS 204) over the same
+bytes, the ASCII hex of `signed_hash` (Rule 1). The envelope is the Rule 3
+envelope with `algorithm` set to `"Ed25519+ML-DSA-65"` and exactly three
+more fields:
+
+    {
+      "algorithm": "Ed25519+ML-DSA-65",
+      "signed_hash": "<hash>",
+      "signature": "<Ed25519 signature, 128 hex>",
+      "public_key": "<Ed25519 public key, 64 hex>",
+      "key_id": "<optional key identifier>",
+      "pq_public_key": "<ML-DSA-65 public key, 3,904 hex>",
+      "pq_key_id": "<sha256 of the raw ML-DSA-65 public key, 64 hex>",
+      "pq_signature": "<ML-DSA-65 signature, 6,618 hex>"
+    }
+
+The ML-DSA-65 signature uses the FIPS 204 context string
+`pv-hybrid-envelope/1`. A conforming verifier:
+
+1. MUST recompute `pq_key_id` from `pq_public_key` and reject a mismatch;
+   it MUST NOT trust the key id the envelope states.
+2. MUST reject an envelope with any other field set or any other length,
+   so another ML-DSA parameter set is refused, not accepted.
+3. When given a pinned ML-DSA key id, MUST require a hybrid signature and
+   MUST require BOTH halves to verify. An Ed25519-only signature then
+   fails: that is what stops a hybrid signature stripped back to its
+   classical half.
+4. When given no pinned ML-DSA key id, MAY verify the Ed25519 half alone,
+   and MUST report that the post-quantum half was not verified.
+
+Rationale: a quantum computer that can forge Ed25519 does not break
+SHA-256. In the reference runtime this envelope signs log checkpoints
+(`pv-checkpoint/1`), which commit to every earlier record through a SHA-256
+accumulator, so a hybrid-signed checkpoint held outside the operator's reach
+keeps the origin of every record it covers. Record envelopes remain Ed25519
+(Rule 3). The checkpoint format is defined by the reference runtime
+(`agent_dna/checkpoint.py`, ADR 0050) until this specification describes it.
