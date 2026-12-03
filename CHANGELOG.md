@@ -1,3 +1,18 @@
+## drp/0.1 — checkpoints, Merkle proofs and witnesses described (2026-12-03)
+
+- **docs/CHECKPOINTS.md**: the checkpoint formats (`pv-checkpoint/1`, and
+  `pv-checkpoint/2` with the log's `origin` and the RFC 9162 Merkle root of
+  the record hashes), the log accumulator, inclusion and consistency
+  proofs, witness countersignatures (`pv-witness-cosignature/1`), the
+  publisher's bundle, and what a verifier must check of each.
+- **tools/verify_records.py** checks the Merkle root and, with
+  `--witness-key` and `--min-witnesses`, that K pinned witnesses
+  countersigned each checkpoint.
+- **tools/verify_inclusion.py** (new) proves one record is in a witnessed
+  log from the record, its proof and the bundle, without the export.
+- Both are byte-identical copies of the reference runtime's, which pins
+  their SHA-256.
+
 ## drp/0.1 — hybrid signatures are bound; hybrid vectors (2026-12-03)
 
 - **Bound hybrid envelopes** (docs/SIGNING.md 7.1): both halves sign one
