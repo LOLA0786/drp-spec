@@ -63,12 +63,12 @@ report which agents are anchored.
 | Two readings of one line (duplicate JSON keys) | duplicate keys rejected |
 | Hand over an empty or wrong file | an export with no records fails |
 | Delete the newest records of a chain | with `--checkpoint`: the export must extend a checkpoint held where the operator cannot rewrite it |
-| Rewrite records a checkpoint covers and re-sign everything with a forged Ed25519 key | with `--checkpoint` and `--trusted-pq-key-id`: the checkpoint's ML-DSA-65 half must verify under the pinned key ([SIGNING.md Rule 6](docs/SIGNING.md)); records after the newest checkpoint are still Ed25519 only |
+| Rewrite records a checkpoint covers and re-sign everything with a forged Ed25519 key | with `--checkpoint` and `--trusted-pq-key-id`: the checkpoint's ML-DSA-65 half must verify under the pinned key ([SIGNING.md Rule 7](docs/SIGNING.md)); records after the newest checkpoint are still Ed25519 only |
 
 `tools/verify_records.py` imports no producing runtime: chain checks use
 only the Python standard library, and signature checks add PyNaCl.
 Checking the post-quantum half of a hybrid checkpoint signature
-(`--trusted-pq-key-id`, [SIGNING.md Rule 6](docs/SIGNING.md)) adds
+(`--trusted-pq-key-id`, [SIGNING.md Rule 7](docs/SIGNING.md)) adds
 `cryptography` with ML-DSA. That removes trust in the runtime's *code*,
 not every assumption. What the verifier does **not** establish:
 
@@ -94,6 +94,11 @@ its stated reason). `clean` deliberately includes the unicode and float
 cases that silently fork naive serializers. A conformant implementation
 produces files the verifier passes, and cannot produce tampering these
 checks miss.
+
+`test-vectors/hybrid/` covers hybrid post-quantum checkpoint signatures,
+bound and parallel, with the verdict each case must get
+([SIGNING.md 7.4](docs/SIGNING.md)):
+`python3 tools/check_hybrid_vectors.py test-vectors/hybrid`.
 
 ## Precedence contract
 
