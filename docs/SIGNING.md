@@ -72,7 +72,7 @@ ledgers in such formats should be marked with their legacy version
 identifier and verified by their original tools; new records MUST be
 drp/0.1.
 
-## Rule 7 — Hybrid post-quantum signatures (checkpoints)
+## Rule 7 — Hybrid post-quantum signatures (checkpoints and other evidence)
 
 A signature MAY be hybrid: Ed25519 and ML-DSA-65 (FIPS 204). The envelope
 is the Rule 3 envelope with `algorithm` set to `"Ed25519+ML-DSA-65"` and
@@ -136,8 +136,10 @@ SHA-256. In the reference runtime this envelope signs log checkpoints
 (`pv-checkpoint/1`), which commit to every earlier record through a SHA-256
 accumulator, so a hybrid-signed checkpoint held outside the operator's reach
 keeps the origin of every record it covers. Record envelopes remain Ed25519
-(Rule 3). The checkpoint format is defined by the reference runtime
-(`agent_dna/checkpoint.py`, ADR 0050) until this specification describes it.
+(Rule 3). The same envelope, verified the same way over each object's own
+hash, signs witness countersignatures ([CHECKPOINTS.md](CHECKPOINTS.md)
+section 4) and export manifests ([EXPORT-MANIFEST.md](EXPORT-MANIFEST.md)):
+the evidence kept longest, where a signature forged later costs most.
 
 ### 7.4 Vectors
 

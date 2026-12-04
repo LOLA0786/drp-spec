@@ -65,10 +65,11 @@ report which agents are anchored.
 | Delete the newest records of a chain | with `--checkpoint`: the export must extend a checkpoint held where the operator cannot rewrite it |
 | Rewrite records a checkpoint covers and re-sign everything with a forged Ed25519 key | with `--checkpoint` and `--trusted-pq-key-id`: the checkpoint's ML-DSA-65 half must verify under the pinned key ([SIGNING.md Rule 7](docs/SIGNING.md)); records after the newest checkpoint are still Ed25519 only |
 | Rewrite or fork a log after a witness has seen it | with `--witness-key` and `--min-witnesses`: K pinned witnesses must have countersigned the checkpoint, and a witness countersigns only an append-only extension of the tree it holds ([CHECKPOINTS.md](docs/CHECKPOINTS.md)) |
+| Hand over a file altered after export, or another export, as the one exported | with `--manifest` and `--trusted-key`: the file's SHA-256 and record count must match a manifest signed by a trusted key; with `--trusted-pq-key-id` its ML-DSA-65 half too ([EXPORT-MANIFEST.md](docs/EXPORT-MANIFEST.md)) |
 
 `tools/verify_records.py` imports no producing runtime: chain checks use
 only the Python standard library, and signature checks add PyNaCl.
-Checking the post-quantum half of a hybrid checkpoint signature
+Checking the post-quantum half of a hybrid checkpoint or manifest signature
 (`--trusted-pq-key-id`, [SIGNING.md Rule 7](docs/SIGNING.md)) adds
 `cryptography` with ML-DSA. That removes trust in the runtime's *code*,
 not every assumption. What the verifier does **not** establish:
