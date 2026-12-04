@@ -1,3 +1,34 @@
+## drp/0.1 — checkpoints, Merkle proofs and witnesses described (2026-12-03)
+
+- **docs/CHECKPOINTS.md**: the checkpoint formats (`pv-checkpoint/1`, and
+  `pv-checkpoint/2` with the log's `origin` and the RFC 9162 Merkle root of
+  the record hashes), the log accumulator, inclusion and consistency
+  proofs, witness countersignatures (`pv-witness-cosignature/1`), the
+  publisher's bundle, and what a verifier must check of each.
+- **tools/verify_records.py** checks the Merkle root and, with
+  `--witness-key` and `--min-witnesses`, that K pinned witnesses
+  countersigned each checkpoint.
+- **tools/verify_inclusion.py** (new) proves one record is in a witnessed
+  log from the record, its proof and the bundle, without the export.
+- Both are byte-identical copies of the reference runtime's, which pins
+  their SHA-256.
+
+## drp/0.1 — hybrid signatures are bound; hybrid vectors (2026-12-03)
+
+- **Bound hybrid envelopes** (docs/SIGNING.md 7.1): both halves sign one
+  117-byte message, `"pv-hybrid-envelope/2" 0x00 || hash || Ed25519 key ||
+  ML-DSA key id`, ML-DSA-65 with an empty context. A bound signature
+  stripped of its ML-DSA half, or paired with another ML-DSA key, fails for
+  every verifier, pinned or not. Envelopes carry
+  `"binding": "pv-hybrid-envelope/2"`; envelopes without it (7.2) keep
+  verifying under the earlier rule.
+- **Vectors** (`test-vectors/hybrid/`, 7.4): a fixed export and a checkpoint
+  for each case a verifier must accept or refuse, with the expected exit
+  code and message, and `tools/check_hybrid_vectors.py` to run any verifier
+  with the reference command line over them.
+- `tools/verify_records.py` synced byte-for-byte from the reference runtime.
+- The hybrid rule was added as a second "Rule 6"; it is Rule 7.
+
 ## drp/0.1 — verifier: checkpoints and hybrid post-quantum signatures (2026-12-03)
 
 `tools/verify_records.py` is synced byte-for-byte from the reference
@@ -8,7 +39,7 @@ had fallen behind; this sync brings:
   extend a signed `pv-checkpoint/1` log checkpoint, so records removed from
   the end of a chain, whole agents and execution events are detected.
 - **Hybrid post-quantum checkpoint signatures** (`--trusted-pq-key-id`,
-  repeatable; docs/SIGNING.md Rule 6): with a pinned ML-DSA-65 key id the
+  repeatable; docs/SIGNING.md Rule 7, added as a second Rule 6): with a pinned ML-DSA-65 key id the
   checkpoint must carry an Ed25519+ML-DSA-65 signature and both halves must
   verify. Checking that half needs the `cryptography` package with ML-DSA;
   chain checks still run on the standard library alone.
