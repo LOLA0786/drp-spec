@@ -63,7 +63,7 @@ report which agents are anchored.
 | Two readings of one line (duplicate JSON keys) | duplicate keys rejected |
 | Hand over an empty or wrong file | an export with no records fails |
 | Delete the newest records of a chain | with `--checkpoint`: the export must extend a checkpoint held where the operator cannot rewrite it |
-| Rewrite records a checkpoint covers and re-sign everything with a forged Ed25519 key | with `--checkpoint` and `--trusted-pq-key-id`: the checkpoint's ML-DSA-65 half must verify under the pinned key ([SIGNING.md Rule 7](docs/SIGNING.md)); records after the newest checkpoint are still Ed25519 only |
+| Rewrite records a checkpoint covers and re-sign everything with a forged Ed25519 key | with `--checkpoint` and `--trusted-pq-key-id`: the checkpoint's ML-DSA-65 half must verify under the pinned key ([SIGNING.md Rule 7](docs/SIGNING.md)); records after the newest checkpoint are Ed25519 only unless their own envelopes are hybrid; `--require-hybrid-records` requires that of every record |
 | Rewrite or fork a log after a witness has seen it | with `--witness-key` and `--min-witnesses`: K pinned witnesses must have countersigned the checkpoint, and a witness countersigns only an append-only extension of the tree it holds ([CHECKPOINTS.md](docs/CHECKPOINTS.md)) |
 | Hand over a file altered after export, or another export, as the one exported | with `--manifest` and `--trusted-key`: the file's SHA-256 and record count must match a manifest signed by a trusted key; with `--trusted-pq-key-id` its ML-DSA-65 half too ([EXPORT-MANIFEST.md](docs/EXPORT-MANIFEST.md)) |
 

@@ -1,3 +1,17 @@
+## drp/0.1 — hybrid record envelopes (2026-12-07)
+
+- **docs/SIGNING.md Rule 3 and 7.5**: a record envelope MAY be a bound
+  hybrid Ed25519 + ML-DSA-65 envelope over the record's hash, so a record
+  carries its post-quantum origin on its own, not only through a
+  checkpoint that covers it. A parallel hybrid record envelope is refused.
+- **tools/verify_records.py** check 10 verifies a bound hybrid record
+  envelope whole, as it does a checkpoint's; `--trusted-pq-key-id` pins its
+  ML-DSA key and may come with `--envelopes` alone, failing when no record
+  envelope is hybrid and no checkpoint or manifest was given;
+  `--require-hybrid-records` fails any record envelope signed Ed25519
+  alone; the origin line reports how many were hybrid. Synced byte-for-byte
+  from the reference runtime, which pins its SHA-256.
+
 ## drp/0.1 — export manifests described; hybrid evidence (2026-12-04)
 
 - **docs/EXPORT-MANIFEST.md** (new): the export manifest, which shows that a
