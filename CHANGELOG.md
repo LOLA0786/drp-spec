@@ -1,3 +1,33 @@
+## drp/0.1 — hybrid record envelopes (2026-12-07)
+
+- **docs/SIGNING.md Rule 3 and 7.5**: a record envelope MAY be a bound
+  hybrid Ed25519 + ML-DSA-65 envelope over the record's hash, so a record
+  carries its post-quantum origin on its own, not only through a
+  checkpoint that covers it. A parallel hybrid record envelope is refused.
+- **tools/verify_records.py** check 10 verifies a bound hybrid record
+  envelope whole, as it does a checkpoint's; `--trusted-pq-key-id` pins its
+  ML-DSA key and may come with `--envelopes` alone, failing when no record
+  envelope is hybrid and no checkpoint or manifest was given;
+  `--require-hybrid-records` fails any record envelope signed Ed25519
+  alone; the origin line reports how many were hybrid. Synced byte-for-byte
+  from the reference runtime, which pins its SHA-256.
+
+## drp/0.1 — export manifests described; hybrid evidence (2026-12-04)
+
+- **docs/EXPORT-MANIFEST.md** (new): the export manifest, which shows that a
+  file is the export the operator handed over, when and to whom: its six
+  fields, its hash (canonical JSON of all but the signature), its signature
+  (a bound Rule 7 envelope when the signer holds an ML-DSA key), what a
+  verifier must check, and what it does not establish.
+- **docs/SIGNING.md Rule 7** covers the other evidence it signs: witness
+  countersignatures and export manifests.
+- **tools/verify_records.py** check 16, CUSTODY: `--manifest` requires the
+  file's SHA-256 and record count to match, and the manifest's signature to
+  verify like a checkpoint's; `--trusted-key` may come with `--manifest`
+  alone. JSON nested too deep to parse now fails as invalid in every input
+  instead of crashing without a verdict. Synced byte-for-byte from the
+  reference runtime, which pins its SHA-256.
+
 ## drp/0.1 — checkpoints, Merkle proofs and witnesses described (2026-12-03)
 
 - **docs/CHECKPOINTS.md**: the checkpoint formats (`pv-checkpoint/1`, and

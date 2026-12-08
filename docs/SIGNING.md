@@ -40,6 +40,11 @@ The signed record references its envelope via `receipt_ref` and a
 those fields; until a signer runs, they are null/absent per the
 producer-gated field policy.
 
+A record envelope MAY instead be a bound hybrid envelope (Rule 7.1) over
+the same `record_hash`. A verifier checks it as Rule 7.3 says, and
+`tools/verify_records.py --require-hybrid-records` refuses any record
+envelope that is not one.
+
 ## Rule 4 — Verification order
 
 1. Verify the record (hash recomputation, chain position) WITHOUT the
@@ -72,7 +77,7 @@ ledgers in such formats should be marked with their legacy version
 identifier and verified by their original tools; new records MUST be
 drp/0.1.
 
-## Rule 7 — Hybrid post-quantum signatures (checkpoints)
+## Rule 7 — Hybrid post-quantum signatures (checkpoints and other evidence)
 
 A signature MAY be hybrid: Ed25519 and ML-DSA-65 (FIPS 204). The envelope
 is the Rule 3 envelope with `algorithm` set to `"Ed25519+ML-DSA-65"` and
@@ -135,9 +140,28 @@ Rationale: a quantum computer that can forge Ed25519 does not break
 SHA-256. In the reference runtime this envelope signs log checkpoints
 (`pv-checkpoint/1`), which commit to every earlier record through a SHA-256
 accumulator, so a hybrid-signed checkpoint held outside the operator's reach
-keeps the origin of every record it covers. Record envelopes remain Ed25519
-(Rule 3). The checkpoint format is defined by the reference runtime
-(`agent_dna/checkpoint.py`, ADR 0050) until this specification describes it.
+keeps the origin of every record it covers. The same envelope, verified the
+same way over each object's own hash, signs witness countersignatures
+([CHECKPOINTS.md](CHECKPOINTS.md) section 4) and export manifests
+([EXPORT-MANIFEST.md](EXPORT-MANIFEST.md)): the evidence kept longest, where
+a signature forged later costs most. A record envelope MAY be one too
+(Rule 3), so a record carries its post-quantum origin on its own, not only
+through a checkpoint that covers it. A record envelope MUST be bound: a
+verifier refuses a parallel one.
+
+### 7.5 Record envelopes
+
+For a record envelope, items 1 to 5 of 7.3 apply with `signed_hash` the
+record's `record_hash`. In addition, a conforming verifier:
+
+1. MUST refuse a parallel (unbound) hybrid record envelope.
+2. Given a pinned ML-DSA key id and record envelopes but no checkpoint or
+   manifest, MUST fail when no record envelope is hybrid: nothing
+   post-quantum was then verified.
+3. When asked to require hybrid records, MUST fail every record envelope
+   signed with Ed25519 alone. Otherwise it MAY accept them (records signed
+   before a signer started signing records hybrid) and MUST report how many
+   record envelopes were hybrid and whether their ML-DSA key was pinned.
 
 ### 7.4 Vectors
 
